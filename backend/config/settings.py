@@ -11,22 +11,31 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 # for fixing mysqlclient======>>>>>>>>>
 # export DYLD_LIBRARY_PATH="/usr/local/mysql-8.0.27-macos11-x86_64/lib:$DYLD_LIBRARY_PATH"
-
+import os
 
 from pathlib import Path
-
+from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
+DEBUG = os.environ.get("DEBUG", "False") == "True"
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-z#0ttvsetmhf(!=jq8yf&&0k!wliu)ht*%zjx0c_4lt%$kuw_4'
+
+
+SECRET_KEY = os.environ.get( 'django-insecure-z#0ttvsetmhf(!=jq8yf&&0k!wliu)ht*%zjx0c_4lt%$kuw_4')
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "local-development-only-key"
+    else:
+        raise RuntimeError("SECRET_KEY environment variable is not set")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+
 
 ALLOWED_HOSTS = []
 
@@ -174,7 +183,9 @@ MAILERS = {
 }
 
 
-# settings.py
-RAZORPAY_KEY_ID = 'rzp_test_TWL5HZykKYqh3p'
-RAZORPAY_KEY_SECRET = 'jpbbvhxM7WunFq6zm6vsz8M7'
-RAZORPAY_WEBHOOK_SECRET = ''
+
+
+# Razorpay (keys come from environment, never from code)
+RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "")
+RAZORPAY_WEBHOOK_SECRET = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "")
