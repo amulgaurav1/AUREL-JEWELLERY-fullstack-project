@@ -1,0 +1,13 @@
+from rest_framework import permissions
+
+
+class IsOwnerOrAdminOrReadOnly(permissions.BasePermission):
+    def has_permission(self, request, view):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return request.user and request.user.is_authenticated  # any logged-in user can create
+
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return obj.user == request.user or request.user.is_staff  # only owner or admin can edit/delete

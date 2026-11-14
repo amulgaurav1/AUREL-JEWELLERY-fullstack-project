@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap');
+
+@theme {
+  --color-ink: #1C1A17;
+  --color-ivory: #FAF6F0;
+  --color-emerald: #1F3A34;
+  --color-gold: #B08D57;
+  --color-blush: #EFE3D8;
+  --color-line: #DCD1C2;
+
+  --font-display: "Cormorant Garamond", serif;
+  --font-body: "Jost", sans-serif;
+}
+
+body {
+  @apply bg-ivory text-ink font-body text-[16px] md:text-[17px];
+}
+
+.thread-link {
+  @apply relative inline-block;
+}
+
+.thread-link::after {
+  content: "";
+  @apply absolute left-0 -bottom-1 h-px bg-gold w-0 transition-all duration-300;
+}
+
+.thread-link:hover::after {
+  @apply w-full;
+}
+
+.btn-primary {
+  @apply inline-block bg-emerald text-ivory px-10 py-4 text-sm tracking-widest uppercase hover:bg-gold hover:text-ink transition-colors duration-300;
+}
+
+.btn-outline {
+  @apply inline-block border border-gold text-ink px-10 py-4 text-sm tracking-widest uppercase hover:bg-gold hover:text-ivory transition-colors duration-300;
+}
+
+.eyebrow {
+  @apply text-gold text-xs md:text-sm tracking-[0.3em] uppercase font-body font-medium;
+}
+
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
