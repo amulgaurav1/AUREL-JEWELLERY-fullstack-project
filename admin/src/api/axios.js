@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
+
 const api = axios.create({
-  baseURL: 'http://127.0.0.1:8000/api',
+  baseURL: API_URL,
 });
 
 api.interceptors.request.use((config) => {
@@ -20,7 +22,7 @@ api.interceptors.response.use(
       originalRequest._retry = true;
       try {
         const refreshToken = localStorage.getItem('admin_refresh_token');   // must match
-        const res = await axios.post('http://127.0.0.1:8000/api/accounts/token/refresh/', {
+    const res = await axios.post(`${API_URL}/accounts/token/refresh/`, {
           refresh: refreshToken,
         });
         localStorage.setItem('admin_access_token', res.data.access);

@@ -1,7 +1,13 @@
 import axios from 'axios';
 
+// const api = axios.create({
+//   baseURL: 'http://127.0.0.1:8000/api',
+// });
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
+
 const api = axios.create({
-  baseURL: 'http://127.0.0.1:8000/api',
+  baseURL: API_URL,
 });
 
 // Attach access token to every request automatically
@@ -22,7 +28,7 @@ api.interceptors.response.use(
       originalRequest._retry = true;
       try {
         const refreshToken = localStorage.getItem('refresh_token');
-        const res = await axios.post('http://127.0.0.1:8000/api/accounts/token/refresh/', {
+        const res = await axios.post(`${API_URL}/accounts/token/refresh/`, {
           refresh: refreshToken,
         });
         localStorage.setItem('access_token', res.data.access);
