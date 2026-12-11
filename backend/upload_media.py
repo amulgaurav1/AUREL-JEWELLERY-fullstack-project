@@ -5,9 +5,10 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
 
 import cloudinary.uploader
-from django.conf import settings
 
-media_root = str(settings.MEDIA_ROOT)
+media_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "media")
+print("Looking in:", media_root)
+
 exts = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 count = 0
 
@@ -18,7 +19,7 @@ for folder, _, files in os.walk(media_root):
             continue
         full = os.path.join(folder, f)
         rel = os.path.relpath(full, media_root)
-        public_id = os.path.splitext(rel)[0].replace(os.sep, "/")
+        public_id = "media/" + os.path.splitext(rel)[0].replace(os.sep, "/")
         try:
             cloudinary.uploader.upload(
                 full, public_id=public_id, overwrite=True, resource_type="image"
