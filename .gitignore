@@ -10,3 +10,5 @@ backend/staticfiles/
 dist/
 *.fileloc
 data.json
+data.json
+*.fileloc

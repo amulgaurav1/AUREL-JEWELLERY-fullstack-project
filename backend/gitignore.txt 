@@ -1,9 +1,12 @@
 .env
 env/
+venv/
 *.sqlite3
 __pycache__/
+*.pyc
 node_modules/
 .DS_Store
 backend/staticfiles/
 dist/
- 
+data.json
+*.fileloc
