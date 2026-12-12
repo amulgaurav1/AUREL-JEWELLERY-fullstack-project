@@ -30,16 +30,17 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-
+    """Used for a user's own profile. is_staff can never be changed here."""
     class Meta:
         model = User
-        fields = [
-            "id",
-            "first_name",
-            "last_name",
-            "email",
-            'is_staff'
-        ]
+        fields = ["id", "first_name", "last_name", "email", "is_staff"]
+        read_only_fields = ["id", "is_staff"]
+
+
+class AdminUserSerializer(UserSerializer):
+    """Used only by admin-only endpoints, so staff can grant or revoke is_staff."""
+    class Meta(UserSerializer.Meta):
+        read_only_fields = ["id"]
 
 
 class AddressSerializer(serializers.ModelSerializer):

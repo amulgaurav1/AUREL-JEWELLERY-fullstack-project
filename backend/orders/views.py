@@ -69,7 +69,12 @@ class OrderListAPIView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        orders = Order.objects.filter(user=request.user)
+        orders = Order.objects.select_related('user', 'address').prefetch_related('items')
+        if not request.user.is_staff:
+            orders = orders.filter(user=request.user)
+        status_filter = request.query_params.get('status')
+        if status_filter:
+            orders = orders.filter(status=status_filter)
         return Response(OrderSerializer(orders, many=True).data)
 
 
@@ -77,9 +82,11 @@ class OrderDetailAPIView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, pk):
-        order = get_object_or_404(Order, pk=pk, user=request.user)
+        orders = Order.objects.all()
+        if not request.user.is_staff:
+            orders = orders.filter(user=request.user)
+        order = get_object_or_404(orders, pk=pk)
         return Response(OrderSerializer(order).data)
-
 
 class AdminOrderStatusUpdateAPIView(APIView):
     permission_classes = [permissions.IsAuthenticated]

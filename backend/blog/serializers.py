@@ -5,9 +5,13 @@ from .models import BlogPost, BlogComment
 class BlogCommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = BlogComment
-        fields = ['id', 'post', 'user', 'name', 'email', 'comment', 'created_at']
-        read_only_fields = ['id', 'user', 'created_at']
+        fields = ['id', 'post', 'user', 'name', 'email', 'comment', 'is_approved', 'created_at']
+        read_only_fields = ['id', 'user', 'is_approved', 'created_at']
 
+
+class BlogCommentAdminSerializer(BlogCommentSerializer):
+    class Meta(BlogCommentSerializer.Meta):
+        read_only_fields = ['id', 'user', 'created_at']   # staff can change is_approved
 
 class BlogPostSerializer(serializers.ModelSerializer):
     author_name = serializers.SerializerMethodField()

@@ -4,7 +4,10 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
+from .serializers import (
+    RegisterSerializer, UserSerializer, AdminUserSerializer, AddressSerializer
+)
 from .models import User, Address
 from .serializers import (RegisterSerializer,UserSerializer,AddressSerializer)
 from rest_framework import viewsets, permissions
@@ -65,29 +68,25 @@ class RegisterAPIView(APIView):
 
 
 class UserAPIView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdminUser]          # was IsAuthenticated
 
     def get(self, request, pk=None):
         if pk is None:
-            # No pk provided → return all users
             users = User.objects.all()
-            serializer = UserSerializer(users, many=True)
-            return Response(serializer.data)
-
-        # pk provided → return single user
+            return Response(AdminUserSerializer(users, many=True).data)
         user = get_object_or_404(User, pk=pk)
-        serializer = UserSerializer(user)
-        return Response(serializer.data)
+        return Response(AdminUserSerializer(user).data)
 
     def patch(self, request, pk=None):
         if pk is None:
-            return Response(
-                {"error": "User id is required for update"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
+            return Response({"error": "User id is required for update"},
+                            status=status.HTTP_400_BAD_REQUEST)
         user = get_object_or_404(User, pk=pk)
-        serializer = UserSerializer(user, data=request.data, partial=True)
+        # stop an admin locking themselves out
+        if user == request.user and request.data.get('is_staff') is False:
+            return Response({"error": "You cannot remove your own staff access."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        serializer = AdminUserSerializer(user, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
@@ -95,12 +94,12 @@ class UserAPIView(APIView):
 
     def delete(self, request, pk=None):
         if pk is None:
-            return Response(
-                {"error": "User id is required for delete"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
+            return Response({"error": "User id is required for delete"},
+                            status=status.HTTP_400_BAD_REQUEST)
         user = get_object_or_404(User, pk=pk)
+        if user == request.user:
+            return Response({"error": "You cannot delete your own account here."},
+                            status=status.HTTP_400_BAD_REQUEST)
         user.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
